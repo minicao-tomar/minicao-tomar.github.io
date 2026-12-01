@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在 minicao 玩棋間 KIMA 的圍棋、五子棋、象棋與暗棋。">
+  <title>minicao｜網頁遊戲</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #f5f3ec;
+      --surface: #fffef9;
+      --ink: #182922;
+      --muted: #4f5e54;
+      --line: #d9ded2;
+      --action: #244a3b;
+      --action-hover: #365c4d;
+      --action-text: #fffef7;
+      --focus: #2f755b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #14201b;
+        --surface: #1d2c25;
+        --ink: #f2f1e8;
+        --muted: #c5d0c3;
+        --line: #405449;
+        --action: #d3e9a8;
+        --action-hover: #e3f2c9;
+        --action-text: #1c3125;
+        --focus: #d3e9a8;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 1rem/1.65 system-ui, "Microsoft JhengHei", sans-serif;
+    }
+
+    .container {
+      width: min(100% - 2rem, 68rem);
+      margin-inline: auto;
+    }
+
+    .site-header { border-bottom: 1px solid var(--line); }
+
+    .wordmark {
+      margin: 0;
+      padding-block: 0.85rem;
+      font-size: 1.5rem;
+      font-weight: 780;
+      letter-spacing: -0.065em;
+    }
+
+    main { padding-block: clamp(2.5rem, 7vw, 5.75rem); }
+
+    h1, h2 {
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); }
+
+    .intro {
+      margin: 0.75rem 0 1.9rem;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.15rem);
+    }
+
+    .game-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+      gap: 1.25rem;
+    }
+
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 1.25rem;
+    }
+
+    .board-art {
+      display: grid;
+      place-items: center;
+      height: clamp(9.75rem, 28vw, 14rem);
+      overflow: hidden;
+    }
+
+    .board-art--go {
+      background: #24483b;
+      color: #795831;
+    }
+
+    .board-art--chess {
+      background: #824331;
+      color: #985b3e;
+    }
+
+    .board {
+      --step: 1.65rem;
+      position: relative;
+      width: min(75%, 18.15rem);
+      height: 12rem;
+      border-radius: 0.4rem;
+      background-color: #edc890;
+      background-image:
+        linear-gradient(to right, currentColor 1px, transparent 1px),
+        linear-gradient(to bottom, currentColor 1px, transparent 1px);
+      background-size: var(--step) var(--step);
+      background-position: center;
+      border: 0.55rem solid #edc890;
+      box-shadow: 0 0.6rem 1rem #0003;
+      transform: translateY(1rem) rotate(-7deg);
+    }
+
+    .board-art--chess .board {
+      background-color: #f1d7a8;
+      border-color: #f1d7a8;
+      transform: translateY(1rem) rotate(7deg);
+    }
+
+    .piece {
+      position: absolute;
+      left: calc(50% + var(--x) * var(--step));
+      top: calc(50% + var(--y) * var(--step));
+      transform: translate(-50%, -50%);
+      width: 1.43rem;
+      height: 1.43rem;
+      border-radius: 50%;
+      box-shadow: 0 0.12rem 0.2rem #0006;
+    }
+
+    .piece--black { background: radial-gradient(at 35% 30%, #5d635b, #1b211d 65%); }
+    .piece--white { background: radial-gradient(at 35% 30%, #fffef5, #dcd1b2 75%); }
+
+    .piece--chess {
+      display: grid;
+      place-items: center;
+      width: 1.55rem;
+      height: 1.55rem;
+      background: #fbebc7;
+      color: #382e23;
+      border: 1px solid currentColor;
+      font: 700 0.85rem/1 serif;
+    }
+
+    .piece--red { color: #91392c; }
+
+    .game-details {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: clamp(1.15rem, 3vw, 1.6rem);
+    }
+
+    h2 { font-size: clamp(1.45rem, 3vw, 1.8rem); }
+
+    .game-details p {
+      margin: 0.5rem 0 1.4rem;
+      color: var(--muted);
+    }
+
+    .play-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-height: 2.75rem;
+      margin-top: auto;
+      padding: 0.55rem 1rem;
+      background: var(--action);
+      color: var(--action-text);
+      border-radius: 0.55rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .play-link:hover { background: var(--action-hover); }
+
+    .play-link:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <p class="wordmark">minicao</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>網頁遊戲</h1>
+    <p class="intro">從棋間 KIMA 選一款遊戲，在瀏覽器裡開始對弈。</p>
+
+    <div class="game-list">
+      <article class="game-card">
+        <div class="board-art board-art--go" aria-hidden="true">
+          <div class="board">
+            <span class="piece piece--black" style="--x: -2; --y: -1"></span>
+            <span class="piece piece--white" style="--x: -1; --y: -1"></span>
+            <span class="piece piece--white" style="--x: 0; --y: 0"></span>
+            <span class="piece piece--black" style="--x: -1; --y: 1"></span>
+            <span class="piece piece--black" style="--x: 1; --y: 1"></span>
+            <span class="piece piece--white" style="--x: 2; --y: 2"></span>
+          </div>
+        </div>
+        <div class="game-details">
+          <h2>圍棋・五子棋</h2>
+          <p>練習圍棋吃子與布局，或挑戰五子連線。</p>
+          <a class="play-link" href="./games/Kima/Go/kima.html" aria-label="開始遊戲：圍棋與五子棋">
+            開始遊戲 <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="game-card">
+        <div class="board-art board-art--chess" aria-hidden="true">
+          <div class="board">
+            <span class="piece piece--chess" style="--x: -2; --y: -1">車</span>
+            <span class="piece piece--chess" style="--x: 1; --y: -1">馬</span>
+            <span class="piece piece--chess" style="--x: 2; --y: 0">卒</span>
+            <span class="piece piece--chess piece--red" style="--x: 0; --y: 0">兵</span>
+            <span class="piece piece--chess piece--red" style="--x: -2; --y: 1">炮</span>
+            <span class="piece piece--chess piece--red" style="--x: 1; --y: 2">帥</span>
+          </div>
+        </div>
+        <div class="game-details">
+          <h2>象棋・暗棋</h2>
+          <p>在象棋裡排兵布陣，或來一局翻子暗棋。</p>
+          <a class="play-link" href="./games/Kima/Chinese%20chess/kima%20%28ch%29.html" aria-label="開始遊戲：象棋與暗棋">
+            開始遊戲 <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
